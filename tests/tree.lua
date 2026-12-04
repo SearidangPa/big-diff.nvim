@@ -123,7 +123,7 @@ local ok, err = xpcall(function()
   test('preserves full filenames and extensions when they fit', function()
     local layout = tree.layout({ 'notification/notification_handler_share.go' }, 48)
     eq('  M notification_handler_share.go', layout.lines[2])
-    eq('notification/', layout.lines[1]:match('▾ (.-)%s+1'))
+    eq('notification/', layout.lines[1]:match('▾ (.*)'))
   end)
 
   test('truncates only once and keeps the meaningful suffix and extension', function()
@@ -144,15 +144,15 @@ local ok, err = xpcall(function()
     }
     local layout = tree.layout(shared, 24)
     eq('cloud-drive/drive_interface', layout.common_prefix)
-    eq('callback/', layout.lines[1]:match('▾ (.-)%s+1'))
-    eq('notification/', layout.lines[3]:match('▾ (.-)%s+1'))
-    eq('request_handler/', layout.lines[5]:match('▾ (.-)%s+1'))
+    eq('callback/', layout.lines[1]:match('▾ (.*)'))
+    eq('notification/', layout.lines[3]:match('▾ (.*)'))
+    eq('request_handler/', layout.lines[5]:match('▾ (.*)'))
     assert(layout.lines[4]:match('hard_fail%.go$'), layout.lines[4])
     -- When one group IS a parent of another, keep a non-empty relative path.
     local nested = tree.layout({ 'pkg/sub/a.go', 'pkg/sub/inner/b.go' }, 28)
     eq('pkg', nested.common_prefix)
-    eq('sub/', nested.lines[1]:match('▾ (.-)%s+1'))
-    eq('sub/inner/', nested.lines[3]:match('▾ (.-)%s+1'))
+    eq('▾ sub/', nested.lines[1])
+    eq('▾ sub/inner/', nested.lines[3])
   end)
 
   test('uses full parent paths, deterministic ordering, and dense line mappings', function()
@@ -238,7 +238,7 @@ local ok, err = xpcall(function()
       eq(true, vim.wo[f.main].wrap)
       local header = vim.api.nvim_eval_statusline(vim.wo[f.win].winbar, { winid = f.win }).str
       assert(header:find('CHANGED FILES', 1, true))
-      assert(header:find('5', 1, true))
+      assert(not header:find('%d'), header)
     end)
     with_tree({
       { path = 'cloud-drive/drive_interface/callback/notify_rename_or_move.go', status = 'M' },
@@ -246,7 +246,7 @@ local ok, err = xpcall(function()
     }, 'cloud-drive/drive_interface/callback/notify_rename_or_move.go', function(f)
       local header = vim.api.nvim_eval_statusline(vim.wo[f.win].winbar, { winid = f.win }).str
       assert(header:find('drive_interface/', 1, true), header)
-      assert(header:find('2', 1, true), header)
+      assert(not header:find('%d'), header)
     end)
   end)
 

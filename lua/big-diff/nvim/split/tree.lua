@@ -152,22 +152,15 @@ function M.layout(files, width)
 
   for _, name in ipairs(names) do
     local entries = groups[name]
-    local count = tostring(#entries)
     local prefix = '▾ '
     local dir_label = vim.fn.strtrans(display_dir_name(name, root_prefix))
-    local label = M.truncate_dir(dir_label, width - vim.fn.strdisplaywidth(prefix) - #count - 2)
-    local left = prefix .. label
-    local padding = string.rep(' ', math.max(1, width - vim.fn.strdisplaywidth(left) - #count - 1))
-    local line = left .. padding .. count .. ' '
-    local count_col = #left + #padding
+    local label = M.truncate_dir(dir_label, width - vim.fn.strdisplaywidth(prefix))
+    local line = prefix .. label
     local group = { path = name, first = #result.lines + 1 }
     local leaf_dir = vim.fn.fnamemodify(name, ':t')
     add(line, {
       path = name,
-      highlights = {
-        { 0, #left, 'BigDiffDir' },
-        { count_col, count_col + #count, 'BigDiffTreeCount' },
-      },
+      highlights = { { 0, #line, 'BigDiffDir' } },
     })
 
     for _, entry in ipairs(entries) do
